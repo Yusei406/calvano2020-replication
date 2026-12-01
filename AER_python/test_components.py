@@ -1,5 +1,6 @@
 import numpy as np
 import argparse
+import json
 import os
 import time
 import tempfile
@@ -160,7 +161,13 @@ def test_trainer_extended(env):
     res_fail = trainer.train_session(session_id=103)
     print(f"Converged: {res_fail['converged']}")
     assert res_fail['converged'] is False
-    assert res_fail['avg_price'] is None
+    assert res_fail['steps'] == c.max_steps
+    # 未収束でも、直近のバッファから価格・利潤の平均を返す仕様。
+    assert res_fail['avg_price'] is not None
+    assert res_fail['avg_profit'] is not None
+    assert np.isfinite(res_fail['avg_price'])
+    assert np.isfinite(res_fail['avg_profit'])
+    assert env.prices.min() <= res_fail['avg_price'] <= env.prices.max()
     print("OK: Correctly handled non-convergence.")
 
     # 3. 速度ベンチマーク (Numba warm-up済み)
@@ -199,20 +206,24 @@ def test_reproducibility(env):
     print("Running Session 42 (Run 2)...")
     res2 = trainer.train_session(session_id=42)
     
-    # 結果の比較
-    match = True
-    if res1['avg_price'] != res2['avg_price']: match = False
-    if res1['steps'] != res2['steps']: match = False
-    
-    # Q行列の比較
-    if not np.allclose(res1['q_matrices'][0], res2['q_matrices'][0]): match = False
-    
-    if match:
-        print("OK: Results are perfectly reproducible.")
-    else:
-        print("FAIL: Results differ for same session_id.")
-        print(f"Run 1 Price: {res1['avg_price']}, Run 2 Price: {res2['avg_price']}")
-        
+    # 不一致を表示だけで済ませず、テストを失敗させる。
+    for key in ('avg_price', 'avg_profit', 'steps', 'converged', 'final_state'):
+        assert res1[key] == res2[key], f"{key} differs for the same session_id"
+
+    assert res1['q_matrices'] is not None
+    assert res2['q_matrices'] is not None
+    assert len(res1['q_matrices']) == len(res2['q_matrices']) == c.n_agents
+    for agent_id in range(c.n_agents):
+        np.testing.assert_allclose(
+            res1['q_matrices'][agent_id],
+            res2['q_matrices'][agent_id],
+            rtol=1e-5,
+            atol=1e-8,
+            equal_nan=False,
+            err_msg=f"Q matrix differs for agent {agent_id}",
+        )
+
+    print("OK: Statistics match; both Q matrices match within tolerance.")
     print("Reproducibility Test OK.\n")
 
 def test_realistic_convergence(env):
@@ -352,13 +363,15 @@ def test_main_integration():
         main(test_config=c)
 
         subdirs = sorted([d for d in os.listdir("results") if os.path.isdir(os.path.join("results", d))])
-        if subdirs:
-            latest_dir = os.path.join("results", subdirs[-1])
-            print(f"Checking output directory: {latest_dir}")
-            if os.path.exists(os.path.join(latest_dir, "summary.json")):
-                print("  OK: summary.json exists.")
-            else:
-                print("  FAIL: summary.json NOT found.")
+        assert subdirs, "No output directory was created"
+        latest_dir = os.path.join("results", subdirs[-1])
+        print(f"Checking output directory: {latest_dir}")
+        summary_path = os.path.join(latest_dir, "summary.json")
+        assert os.path.isfile(summary_path), "summary.json was not created"
+        with open(summary_path, encoding="utf-8") as f:
+            summary = json.load(f)
+        assert summary['total_sessions'] == c.n_sessions, "Unexpected session count"
+        print("  OK: summary.json is readable and contains the expected session count.")
 
     run_in_temp_workspace(_run)
     print("Main Integration Test Passed.\n")
