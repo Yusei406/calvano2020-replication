@@ -16,7 +16,7 @@ Calvano, E., Calzolari, G., Denicolò, V., & Pastorello, S. (2020). "Artificial 
 > Archived results from 100 sessions show mean prices above the Nash benchmark; a selected session illustrates a price-cutting response to deviation and a return to higher prices.
 > Built with NumPy and Numba. This project does not reproduce every experiment or parameter setting in the original paper.
 
-## 📊 主な結果
+## ■ 主な結果
 
 以下は、卒論第6章に対応する[保存済み集計値](results/20251218_172404/summary.json)です。
 
@@ -40,7 +40,7 @@ Calvano, E., Calzolari, G., Denicolò, V., & Pastorello, S. (2020). "Artificial 
 
 結果ファイルと卒論の対応、公開データから確認できる範囲は[results/README.md](results/README.md)を参照してください。
 
-## 🧪 研究の範囲と実装
+## ■ 研究の範囲と実装
 
 | 項目 | 設定・方法 |
 | --- | --- |
@@ -59,7 +59,7 @@ Calvano, E., Calzolari, G., Denicolò, V., & Pastorello, S. (2020). "Artificial 
 
 本研究は、計算規模を考慮して[卒論用に設定したパラメータ](AER_python/config.py)での検証です。原論文の全条件・全実験の完全再現ではありません。企業数、需要・費用、学習パラメータを固定しており、他の条件での頑健性や実市場全般への一般化は検証していません。また、上記の収束判定は実装上の基準であり、理論的な均衡への収束を保証するものではありません。
 
-## 📁 ディレクトリ構成
+## ■ ディレクトリ構成
 
 ```text
 .
@@ -82,7 +82,7 @@ Calvano, E., Calzolari, G., Denicolò, V., & Pastorello, S. (2020). "Artificial 
 └── README.md               # 本ファイル
 ```
 
-## ⚙️ 環境構築
+## ■ 環境構築
 
 ### 動作確認環境
 
@@ -101,7 +101,7 @@ python -m pip install -r requirements.txt
 
 既に取得済みの場合は、そのリポジトリのルートディレクトリから環境作成を進めてください。まず動作だけを確認する場合は、[軽量テスト](#テストの実行)を使用します。
 
-## 🚀 実行方法
+## ■ 実行方法
 
 以下は、設定ファイルに従って100セッションを実行するコマンドです。仮想環境を有効にし、プロジェクトのルートディレクトリで実行します。
 
@@ -116,7 +116,7 @@ python -m AER_python.main
 3.  **集計**: 収束率、平均価格、平均利潤、協力指数（Delta）を計算します。
 4.  **保存**: `results/YYYYMMDD_HHMMSS/` フォルダに結果を出力します。
 
-## 📊 出力ファイルの説明
+## ■ 出力ファイルの説明
 
 実験が完了すると `results/` フォルダ内にタイムスタンプ付きのディレクトリが作成され、以下が保存されます。
 
@@ -135,7 +135,7 @@ python -m AER_python.main
     *   インパルス応答分析の結果グラフ。
     *   選定した1セッションで、一方の企業が逸脱した際の価格と利潤の推移。収束セッションがない場合は生成されません。
 
-## 🔧 設定の変更
+## ■ 設定の変更
 
 実験設定を変更したい場合は、`AER_python/config.py` を編集してください。
 
@@ -168,18 +168,18 @@ python -m AER_python.test_components --full
 
 どちらも動作確認用の規模・設定で実行し、卒論の100セッションの再現実験とは区別します。`--full`には収束状況の観察や速度・メモリの計測も含まれ、これらはすべてに合否の閾値を設けた検査ではありません。
 
-## 📝 備考
+## ■ 備考
 
 *   **再現性について**: 学習ではセッションID（標準実行時は0〜99）を乱数シードに用います。テストでは同一環境・同一シードの短い実行結果を比較しますが、保存済みの全実験や図の厳密な再生成まで検証するものではありません。公開データの範囲は[results/README.md](results/README.md)を参照してください。
 *   **CIについて**: GitHub Actions では軽量スモークテストを自動実行する設定にしています。
 
-## 📦 リポジトリ運用方針（results）
+## ■ リポジトリ運用方針（results）
 
 *   `results/` は生成物ディレクトリです。新規実行結果は原則Git追跡しません。
 *   再現性の参照用として、`results/20251218_172404/` のみ代表サンプルを追跡しています。
 *   大容量バイナリ（`results.pkl`）は追跡対象外です。
 
-## 📖 引用 / Citation
+## ■ 引用 / Citation
 
 本コードを利用する場合は、元論文およびオリジナルのAERリポジトリへの引用をお願いします。
 
